@@ -1,0 +1,581 @@
+'use client'
+
+import { useState } from 'react'
+import { Dumbbell, Zap, Calendar, TrendingUp, Target, Users } from 'lucide-react'
+import { Card } from '@/components/ui/card'
+import { Button } from '@/components/ui/button'
+
+const trainingSplits = [
+  {
+    icon: Dumbbell,
+    title: 'Full Body',
+    subtitle: 'Corpo Inteiro',
+    description: 'Treino completo em cada sessão, ideal para iniciantes e quem treina 3x por semana',
+    color: 'from-red-500/10 to-red-600/10',
+    iconColor: 'text-red-600',
+    frequency: '3x por semana',
+    level: 'Iniciante a Intermediário',
+    goal: 'Condicionamento geral, perda de gordura e ganho muscular',
+    workouts: [
+      {
+        day: 'Treino A',
+        focus: 'Força e Potência',
+        exercises: [
+          { name: 'Agachamento', sets: '4x8-10', rest: '90s', video: 'https://www.youtube.com/embed/ultWZbUMPL8' },
+          { name: 'Supino Reto', sets: '4x8-10', rest: '90s', video: 'https://www.youtube.com/embed/rT7DgCr-3pg' },
+          { name: 'Remada Curvada', sets: '4x8-10', rest: '90s', video: 'https://www.youtube.com/embed/kBWAon7ItDw' },
+          { name: 'Desenvolvimento', sets: '3x10-12', rest: '60s', video: 'https://www.youtube.com/embed/qEwKCR5JCog' },
+          { name: 'Rosca Direta', sets: '3x10-12', rest: '60s', video: 'https://www.youtube.com/embed/ykJmrZ5v0Oo' },
+          { name: 'Tríceps Testa', sets: '3x10-12', rest: '60s', video: 'https://www.youtube.com/embed/d_KZxkY_0cM' },
+          { name: 'Prancha', sets: '3x45-60s', rest: '45s', video: 'https://www.youtube.com/embed/ASdvN_XEl_c' }
+        ]
+      },
+      {
+        day: 'Treino B',
+        focus: 'Hipertrofia e Volume',
+        exercises: [
+          { name: 'Levantamento Terra', sets: '4x6-8', rest: '2min', video: 'https://www.youtube.com/embed/XxWcirHIwVo' },
+          { name: 'Supino Inclinado', sets: '4x8-10', rest: '90s', video: 'https://www.youtube.com/embed/SrqOu55lrYU' },
+          { name: 'Puxada Frontal', sets: '4x8-10', rest: '90s', video: 'https://www.youtube.com/embed/JEb-dwU3VF4' },
+          { name: 'Elevação Lateral', sets: '3x12-15', rest: '60s', video: 'https://www.youtube.com/embed/3VcKaXpzqRo' },
+          { name: 'Rosca Martelo', sets: '3x10-12', rest: '60s', video: 'https://www.youtube.com/embed/zC3nLlEvin4' },
+          { name: 'Tríceps Corda', sets: '3x10-12', rest: '60s', video: 'https://www.youtube.com/embed/2-LAMcpzODU' },
+          { name: 'Abdominal Supra', sets: '3x15-20', rest: '45s', video: 'https://www.youtube.com/embed/Xyd_fa5zoEU' }
+        ]
+      },
+      {
+        day: 'Treino C',
+        focus: 'Resistência e Definição',
+        exercises: [
+          { name: 'Leg Press', sets: '4x10-12', rest: '90s', video: 'https://www.youtube.com/embed/IZxyjW7MPJQ' },
+          { name: 'Flexão', sets: '3x máx', rest: '60s', video: 'https://www.youtube.com/embed/IODxDxX7oi4' },
+          { name: 'Remada Unilateral', sets: '4x8-10', rest: '90s', video: 'https://www.youtube.com/embed/roCP6wCXPqo' },
+          { name: 'Crucifixo Inverso', sets: '3x12-15', rest: '60s', video: 'https://www.youtube.com/embed/T7VQqqYQs6U' },
+          { name: 'Rosca Scott', sets: '3x10-12', rest: '60s', video: 'https://www.youtube.com/embed/v5RpCdcmBsM' },
+          { name: 'Mergulho', sets: '3x8-12', rest: '60s', video: 'https://www.youtube.com/embed/-xa-6cQaZKY' },
+          { name: 'Elevação de Pernas', sets: '3x12-15', rest: '45s', video: 'https://www.youtube.com/embed/JB2oyawG9KI' }
+        ]
+      }
+    ],
+    benefits: [
+      'Ideal para iniciantes',
+      'Alta frequência de treino por músculo (3x semana)',
+      'Melhor para quem treina 3x por semana',
+      'Queima mais calorias por sessão',
+      'Menos tempo total na academia',
+      'Ótimo para condicionamento geral',
+      'Facilita adaptação neuromuscular'
+    ],
+    tips: [
+      'Descanse pelo menos 48h entre treinos',
+      'Mantenha boa técnica em todos os exercícios',
+      'Aqueça bem antes de começar',
+      'Progrida na carga gradualmente'
+    ]
+  },
+  {
+    icon: Zap,
+    title: 'Upper Lower',
+    subtitle: 'Superior / Inferior',
+    description: 'Divisão entre treino superior e inferior, ideal para intermediários que treinam 4x por semana',
+    color: 'from-orange-500/10 to-orange-600/10',
+    iconColor: 'text-orange-600',
+    frequency: '4x por semana',
+    level: 'Intermediário a Avançado',
+    goal: 'Hipertrofia muscular e ganho de força',
+    workouts: [
+      {
+        day: 'Superior A',
+        focus: 'Peito, Costas e Ombros (Força)',
+        exercises: [
+          { name: 'Supino Reto', sets: '4x6-8', rest: '2min', video: 'https://www.youtube.com/embed/rT7DgCr-3pg' },
+          { name: 'Remada Curvada', sets: '4x6-8', rest: '2min', video: 'https://www.youtube.com/embed/kBWAon7ItDw' },
+          { name: 'Desenvolvimento', sets: '3x8-10', rest: '90s', video: 'https://www.youtube.com/embed/qEwKCR5JCog' },
+          { name: 'Puxada Frontal', sets: '3x8-10', rest: '90s', video: 'https://www.youtube.com/embed/JEb-dwU3VF4' },
+          { name: 'Rosca Direta', sets: '3x10-12', rest: '60s', video: 'https://www.youtube.com/embed/ykJmrZ5v0Oo' },
+          { name: 'Tríceps Testa', sets: '3x10-12', rest: '60s', video: 'https://www.youtube.com/embed/d_KZxkY_0cM' }
+        ]
+      },
+      {
+        day: 'Inferior A',
+        focus: 'Quadríceps e Posteriores (Força)',
+        exercises: [
+          { name: 'Agachamento', sets: '4x6-8', rest: '2-3min', video: 'https://www.youtube.com/embed/ultWZbUMPL8' },
+          { name: 'Stiff', sets: '4x8-10', rest: '2min', video: 'https://www.youtube.com/embed/1uDiW5--rAE' },
+          { name: 'Leg Press', sets: '3x10-12', rest: '90s', video: 'https://www.youtube.com/embed/IZxyjW7MPJQ' },
+          { name: 'Cadeira Flexora', sets: '3x10-12', rest: '90s', video: 'https://www.youtube.com/embed/ELOCsoDSmrg' },
+          { name: 'Panturrilha em Pé', sets: '4x12-15', rest: '60s', video: 'https://www.youtube.com/embed/JMr3BNPnM0M' },
+          { name: 'Prancha', sets: '3x60s', rest: '45s', video: 'https://www.youtube.com/embed/ASdvN_XEl_c' }
+        ]
+      },
+      {
+        day: 'Superior B',
+        focus: 'Peito, Costas e Ombros (Volume)',
+        exercises: [
+          { name: 'Supino Inclinado', sets: '4x8-10', rest: '90s', video: 'https://www.youtube.com/embed/SrqOu55lrYU' },
+          { name: 'Barra Fixa', sets: '4x máx', rest: '2min', video: 'https://www.youtube.com/embed/eGo4IYlbE5g' },
+          { name: 'Elevação Lateral', sets: '3x12-15', rest: '60s', video: 'https://www.youtube.com/embed/3VcKaXpzqRo' },
+          { name: 'Remada Unilateral', sets: '3x10-12', rest: '90s', video: 'https://www.youtube.com/embed/roCP6wCXPqo' },
+          { name: 'Rosca Martelo', sets: '3x10-12', rest: '60s', video: 'https://www.youtube.com/embed/zC3nLlEvin4' },
+          { name: 'Tríceps Corda', sets: '3x12-15', rest: '60s', video: 'https://www.youtube.com/embed/2-LAMcpzODU' }
+        ]
+      },
+      {
+        day: 'Inferior B',
+        focus: 'Quadríceps e Posteriores (Volume)',
+        exercises: [
+          { name: 'Levantamento Terra', sets: '4x5-6', rest: '3min', video: 'https://www.youtube.com/embed/XxWcirHIwVo' },
+          { name: 'Afundo', sets: '3x10-12', rest: '90s', video: 'https://www.youtube.com/embed/D7KaRcUTQeE' },
+          { name: 'Cadeira Extensora', sets: '3x12-15', rest: '60s', video: 'https://www.youtube.com/embed/YyvSfVjQeL0' },
+          { name: 'Mesa Flexora', sets: '3x10-12', rest: '90s', video: 'https://www.youtube.com/embed/1Tq3QdYUuHs' },
+          { name: 'Panturrilha Sentado', sets: '4x15-20', rest: '60s', video: 'https://www.youtube.com/embed/JL6gYvsXx8k' },
+          { name: 'Abdominal Supra', sets: '3x15-20', rest: '45s', video: 'https://www.youtube.com/embed/Xyd_fa5zoEU' }
+        ]
+      }
+    ],
+    benefits: [
+      'Ideal para intermediários e avançados',
+      'Maior volume por grupo muscular',
+      'Melhor recuperação entre treinos similares',
+      'Permite mais intensidade nos exercícios',
+      'Ótimo para hipertrofia muscular',
+      'Frequência de treino por músculo 2x semana',
+      'Combina trabalho de força e volume'
+    ],
+    tips: [
+      'Alterne dias de treino (ex: Seg/Qua/Sex/Sáb)',
+      'Mantenha pelo menos 48h entre mesmo tipo',
+      'Varie exercícios entre Superior A/B',
+      'Foque em progressão de carga'
+    ]
+  },
+  {
+    icon: TrendingUp,
+    title: 'Push Pull Legs',
+    subtitle: 'Empurrar / Puxar / Pernas',
+    description: 'Divisão por padrão de movimento, ideal para avançados que treinam 6x por semana',
+    color: 'from-yellow-500/10 to-yellow-600/10',
+    iconColor: 'text-yellow-600',
+    frequency: '6x por semana',
+    level: 'Avançado',
+    goal: 'Hipertrofia máxima e especialização muscular',
+    workouts: [
+      {
+        day: 'Push A (Empurrar)',
+        focus: 'Peito, Ombros e Tríceps',
+        exercises: [
+          { name: 'Supino Reto', sets: '4x6-8', rest: '2min', video: 'https://www.youtube.com/embed/rT7DgCr-3pg' },
+          { name: 'Supino Inclinado Halteres', sets: '4x8-10', rest: '90s', video: 'https://www.youtube.com/embed/8iPEnn-ltC8' },
+          { name: 'Desenvolvimento', sets: '4x8-10', rest: '90s', video: 'https://www.youtube.com/embed/qEwKCR5JCog' },
+          { name: 'Elevação Lateral', sets: '3x12-15', rest: '60s', video: 'https://www.youtube.com/embed/3VcKaXpzqRo' },
+          { name: 'Tríceps Testa', sets: '3x10-12', rest: '60s', video: 'https://www.youtube.com/embed/d_KZxkY_0cM' },
+          { name: 'Tríceps Corda', sets: '3x12-15', rest: '60s', video: 'https://www.youtube.com/embed/2-LAMcpzODU' }
+        ]
+      },
+      {
+        day: 'Pull A (Puxar)',
+        focus: 'Costas e Bíceps',
+        exercises: [
+          { name: 'Levantamento Terra', sets: '4x5-6', rest: '3min', video: 'https://www.youtube.com/embed/XxWcirHIwVo' },
+          { name: 'Barra Fixa', sets: '4x6-8', rest: '2min', video: 'https://www.youtube.com/embed/eGo4IYlbE5g' },
+          { name: 'Remada Curvada', sets: '4x8-10', rest: '90s', video: 'https://www.youtube.com/embed/kBWAon7ItDw' },
+          { name: 'Puxada Frontal', sets: '3x10-12', rest: '90s', video: 'https://www.youtube.com/embed/JEb-dwU3VF4' },
+          { name: 'Rosca Direta', sets: '3x10-12', rest: '60s', video: 'https://www.youtube.com/embed/ykJmrZ5v0Oo' },
+          { name: 'Rosca Martelo', sets: '3x10-12', rest: '60s', video: 'https://www.youtube.com/embed/zC3nLlEvin4' }
+        ]
+      },
+      {
+        day: 'Legs A (Pernas)',
+        focus: 'Quadríceps e Glúteos',
+        exercises: [
+          { name: 'Agachamento', sets: '4x6-8', rest: '3min', video: 'https://www.youtube.com/embed/ultWZbUMPL8' },
+          { name: 'Leg Press', sets: '4x10-12', rest: '2min', video: 'https://www.youtube.com/embed/IZxyjW7MPJQ' },
+          { name: 'Cadeira Extensora', sets: '3x12-15', rest: '90s', video: 'https://www.youtube.com/embed/YyvSfVjQeL0' },
+          { name: 'Afundo', sets: '3x10-12', rest: '90s', video: 'https://www.youtube.com/embed/D7KaRcUTQeE' },
+          { name: 'Panturrilha em Pé', sets: '4x12-15', rest: '60s', video: 'https://www.youtube.com/embed/JMr3BNPnM0M' },
+          { name: 'Prancha', sets: '3x60s', rest: '45s', video: 'https://www.youtube.com/embed/ASdvN_XEl_c' }
+        ]
+      },
+      {
+        day: 'Push B (Empurrar)',
+        focus: 'Peito, Ombros e Tríceps - Volume',
+        exercises: [
+          { name: 'Supino Inclinado', sets: '4x8-10', rest: '90s', video: 'https://www.youtube.com/embed/SrqOu55lrYU' },
+          { name: 'Crucifixo', sets: '4x10-12', rest: '90s', video: 'https://www.youtube.com/embed/eozdVDA78K0' },
+          { name: 'Desenvolvimento Halteres', sets: '4x10-12', rest: '90s', video: 'https://www.youtube.com/embed/qEwKCR5JCog' },
+          { name: 'Elevação Frontal', sets: '3x12-15', rest: '60s', video: 'https://www.youtube.com/embed/Oe9oN8ELRS8' },
+          { name: 'Mergulho', sets: '3x8-12', rest: '90s', video: 'https://www.youtube.com/embed/-xa-6cQaZKY' },
+          { name: 'Tríceps Coice', sets: '3x15', rest: '60s', video: 'https://www.youtube.com/embed/6SS6K3lAwZ8' }
+        ]
+      },
+      {
+        day: 'Pull B (Puxar)',
+        focus: 'Costas e Bíceps - Volume',
+        exercises: [
+          { name: 'Puxada Frontal', sets: '4x8-10', rest: '90s', video: 'https://www.youtube.com/embed/JEb-dwU3VF4' },
+          { name: 'Remada Unilateral', sets: '4x10-12', rest: '90s', video: 'https://www.youtube.com/embed/roCP6wCXPqo' },
+          { name: 'Remada Cavalinho', sets: '4x10-12', rest: '90s', video: 'https://www.youtube.com/embed/UCXxvVItLoM' },
+          { name: 'Pullover', sets: '3x12-15', rest: '60s', video: 'https://www.youtube.com/embed/sSj3n2TP3Ts' },
+          { name: 'Rosca Scott', sets: '3x10-12', rest: '60s', video: 'https://www.youtube.com/embed/v5RpCdcmBsM' },
+          { name: 'Rosca Concentrada', sets: '3x12-15', rest: '60s', video: 'https://www.youtube.com/embed/Jvj6wWMxYPk' }
+        ]
+      },
+      {
+        day: 'Legs B (Pernas)',
+        focus: 'Posteriores e Glúteos',
+        exercises: [
+          { name: 'Stiff', sets: '4x8-10', rest: '2min', video: 'https://www.youtube.com/embed/1uDiW5--rAE' },
+          { name: 'Cadeira Flexora', sets: '4x10-12', rest: '90s', video: 'https://www.youtube.com/embed/ELOCsoDSmrg' },
+          { name: 'Mesa Flexora', sets: '3x10-12', rest: '90s', video: 'https://www.youtube.com/embed/1Tq3QdYUuHs' },
+          { name: 'Elevação Pélvica', sets: '4x12-15', rest: '90s', video: 'https://www.youtube.com/embed/SEdqd1n0cvg' },
+          { name: 'Panturrilha Sentado', sets: '4x15-20', rest: '60s', video: 'https://www.youtube.com/embed/JL6gYvsXx8k' },
+          { name: 'Abdominal Supra', sets: '3x15-20', rest: '45s', video: 'https://www.youtube.com/embed/Xyd_fa5zoEU' }
+        ]
+      }
+    ],
+    benefits: [
+      'Ideal para avançados',
+      'Máxima frequência de treino (2x por músculo)',
+      'Permite alta especialização muscular',
+      'Melhor divisão para hipertrofia máxima',
+      'Recuperação otimizada por padrão',
+      'Grande volume de treino semanal',
+      'Progressão rápida de resultados'
+    ],
+    tips: [
+      'Treine 2 dias seguidos, 1 dia off (ex: PPL-Off-PPL-Off)',
+      'Garanta 7-9h de sono para recuperação',
+      'Nutrição e hidratação são cruciais',
+      'Monitore sinais de overtraining'
+    ]
+  },
+  {
+    icon: Target,
+    title: 'Bro Split',
+    subtitle: 'Um Músculo Por Dia',
+    description: 'Divisão clássica focando um grupo muscular por dia, ideal para bodybuilders',
+    color: 'from-purple-500/10 to-purple-600/10',
+    iconColor: 'text-purple-600',
+    frequency: '5-6x por semana',
+    level: 'Intermediário a Avançado',
+    goal: 'Hipertrofia extrema e especialização',
+    workouts: [
+      {
+        day: 'Segunda - Peito',
+        focus: 'Peito completo',
+        exercises: [
+          { name: 'Supino Reto', sets: '4x8-10', rest: '90s', video: 'https://www.youtube.com/embed/rT7DgCr-3pg' },
+          { name: 'Supino Inclinado', sets: '4x8-10', rest: '90s', video: 'https://www.youtube.com/embed/SrqOu55lrYU' },
+          { name: 'Supino Declinado', sets: '3x10-12', rest: '90s', video: 'https://www.youtube.com/embed/LfyQBUKR8SE' },
+          { name: 'Crucifixo', sets: '3x12-15', rest: '60s', video: 'https://www.youtube.com/embed/eozdVDA78K0' },
+          { name: 'Crossover', sets: '3x12-15', rest: '60s', video: 'https://www.youtube.com/embed/taI4XduLpTk' },
+          { name: 'Flexão', sets: '3x máx', rest: '60s', video: 'https://www.youtube.com/embed/IODxDxX7oi4' }
+        ]
+      },
+      {
+        day: 'Terça - Costas',
+        focus: 'Costas completo',
+        exercises: [
+          { name: 'Levantamento Terra', sets: '4x6-8', rest: '3min', video: 'https://www.youtube.com/embed/XxWcirHIwVo' },
+          { name: 'Barra Fixa', sets: '4x8-10', rest: '2min', video: 'https://www.youtube.com/embed/eGo4IYlbE5g' },
+          { name: 'Remada Curvada', sets: '4x8-10', rest: '90s', video: 'https://www.youtube.com/embed/kBWAon7ItDw' },
+          { name: 'Puxada Frontal', sets: '3x10-12', rest: '90s', video: 'https://www.youtube.com/embed/JEb-dwU3VF4' },
+          { name: 'Remada Unilateral', sets: '3x10-12', rest: '90s', video: 'https://www.youtube.com/embed/roCP6wCXPqo' },
+          { name: 'Pullover', sets: '3x12-15', rest: '60s', video: 'https://www.youtube.com/embed/sSj3n2TP3Ts' }
+        ]
+      },
+      {
+        day: 'Quarta - Ombros',
+        focus: 'Deltoides completo',
+        exercises: [
+          { name: 'Desenvolvimento', sets: '4x8-10', rest: '90s', video: 'https://www.youtube.com/embed/qEwKCR5JCog' },
+          { name: 'Desenvolvimento Arnold', sets: '4x10-12', rest: '90s', video: 'https://www.youtube.com/embed/6Z15_WdXmVw' },
+          { name: 'Elevação Lateral', sets: '4x12-15', rest: '60s', video: 'https://www.youtube.com/embed/3VcKaXpzqRo' },
+          { name: 'Elevação Frontal', sets: '3x12-15', rest: '60s', video: 'https://www.youtube.com/embed/Oe9oN8ELRS8' },
+          { name: 'Crucifixo Inverso', sets: '4x12-15', rest: '60s', video: 'https://www.youtube.com/embed/T7VQqqYQs6U' },
+          { name: 'Encolhimento', sets: '4x12-15', rest: '60s', video: 'https://www.youtube.com/embed/cJRVVxmytaM' }
+        ]
+      },
+      {
+        day: 'Quinta - Braços',
+        focus: 'Bíceps e Tríceps',
+        exercises: [
+          { name: 'Rosca Direta', sets: '4x10-12', rest: '60s', video: 'https://www.youtube.com/embed/ykJmrZ5v0Oo' },
+          { name: 'Tríceps Testa', sets: '4x10-12', rest: '60s', video: 'https://www.youtube.com/embed/d_KZxkY_0cM' },
+          { name: 'Rosca Scott', sets: '3x10-12', rest: '60s', video: 'https://www.youtube.com/embed/v5RpCdcmBsM' },
+          { name: 'Tríceps Corda', sets: '3x12-15', rest: '60s', video: 'https://www.youtube.com/embed/2-LAMcpzODU' },
+          { name: 'Rosca Martelo', sets: '3x10-12', rest: '60s', video: 'https://www.youtube.com/embed/zC3nLlEvin4' },
+          { name: 'Mergulho', sets: '3x8-12', rest: '90s', video: 'https://www.youtube.com/embed/-xa-6cQaZKY' },
+          { name: 'Rosca Concentrada', sets: '3x12-15', rest: '60s', video: 'https://www.youtube.com/embed/Jvj6wWMxYPk' }
+        ]
+      },
+      {
+        day: 'Sexta - Pernas',
+        focus: 'Pernas completo',
+        exercises: [
+          { name: 'Agachamento', sets: '4x8-10', rest: '2-3min', video: 'https://www.youtube.com/embed/ultWZbUMPL8' },
+          { name: 'Leg Press', sets: '4x10-12', rest: '2min', video: 'https://www.youtube.com/embed/IZxyjW7MPJQ' },
+          { name: 'Cadeira Extensora', sets: '3x12-15', rest: '90s', video: 'https://www.youtube.com/embed/YyvSfVjQeL0' },
+          { name: 'Stiff', sets: '4x8-10', rest: '2min', video: 'https://www.youtube.com/embed/1uDiW5--rAE' },
+          { name: 'Cadeira Flexora', sets: '3x10-12', rest: '90s', video: 'https://www.youtube.com/embed/ELOCsoDSmrg' },
+          { name: 'Panturrilha em Pé', sets: '4x15-20', rest: '60s', video: 'https://www.youtube.com/embed/JMr3BNPnM0M' },
+          { name: 'Panturrilha Sentado', sets: '4x15-20', rest: '60s', video: 'https://www.youtube.com/embed/JL6gYvsXx8k' }
+        ]
+      },
+      {
+        day: 'Sábado - Abdômen/Core',
+        focus: 'Core e abdominais',
+        exercises: [
+          { name: 'Prancha', sets: '4x60s', rest: '60s', video: 'https://www.youtube.com/embed/ASdvN_XEl_c' },
+          { name: 'Abdominal Supra', sets: '4x15-20', rest: '45s', video: 'https://www.youtube.com/embed/Xyd_fa5zoEU' },
+          { name: 'Elevação de Pernas', sets: '4x12-15', rest: '45s', video: 'https://www.youtube.com/embed/JB2oyawG9KI' },
+          { name: 'Abdominal Bicicleta', sets: '4x20', rest: '45s', video: 'https://www.youtube.com/embed/1we3bh9uhqY' },
+          { name: 'Prancha Lateral', sets: '3x45s', rest: '45s', video: 'https://www.youtube.com/embed/K2VljzCC16g' },
+          { name: 'Russian Twist', sets: '3x20', rest: '45s', video: 'https://www.youtube.com/embed/wkD8rjkodUI' }
+        ]
+      }
+    ],
+    benefits: [
+      'Máximo volume por grupo muscular',
+      'Permite focar 100% em um músculo',
+      'Ideal para correção de assimetrias',
+      'Ótimo para bodybuilding',
+      'Permite treinar com alta intensidade',
+      'Recuperação muscular de 7 dias',
+      'Flexibilidade no planejamento semanal'
+    ],
+    tips: [
+      'Deixe 7 dias de descanso por grupo',
+      'Foque em conexão mente-músculo',
+      'Varie exercícios a cada 4-6 semanas',
+      'Nutrição e recuperação são essenciais'
+    ]
+  },
+  {
+    icon: Users,
+    title: 'ABC',
+    subtitle: 'Divisão Clássica 3 Dias',
+    description: 'Divisão tradicional em 3 treinos alternados, versátil para todos os níveis',
+    color: 'from-blue-500/10 to-blue-600/10',
+    iconColor: 'text-blue-600',
+    frequency: '3-6x por semana',
+    level: 'Todos os níveis',
+    goal: 'Versatilidade e adaptação',
+    workouts: [
+      {
+        day: 'Treino A - Peito/Tríceps',
+        focus: 'Empurrão superior',
+        exercises: [
+          { name: 'Supino Reto', sets: '4x8-10', rest: '90s', video: 'https://www.youtube.com/embed/rT7DgCr-3pg' },
+          { name: 'Supino Inclinado', sets: '4x8-10', rest: '90s', video: 'https://www.youtube.com/embed/SrqOu55lrYU' },
+          { name: 'Crucifixo', sets: '3x10-12', rest: '60s', video: 'https://www.youtube.com/embed/eozdVDA78K0' },
+          { name: 'Crossover', sets: '3x12-15', rest: '60s', video: 'https://www.youtube.com/embed/taI4XduLpTk' },
+          { name: 'Tríceps Testa', sets: '3x10-12', rest: '60s', video: 'https://www.youtube.com/embed/d_KZxkY_0cM' },
+          { name: 'Tríceps Corda', sets: '3x12-15', rest: '60s', video: 'https://www.youtube.com/embed/2-LAMcpzODU' },
+          { name: 'Mergulho', sets: '3x máx', rest: '60s', video: 'https://www.youtube.com/embed/-xa-6cQaZKY' }
+        ]
+      },
+      {
+        day: 'Treino B - Costas/Bíceps',
+        focus: 'Puxada',
+        exercises: [
+          { name: 'Levantamento Terra', sets: '4x6-8', rest: '3min', video: 'https://www.youtube.com/embed/XxWcirHIwVo' },
+          { name: 'Barra Fixa', sets: '4x8-10', rest: '2min', video: 'https://www.youtube.com/embed/eGo4IYlbE5g' },
+          { name: 'Remada Curvada', sets: '4x8-10', rest: '90s', video: 'https://www.youtube.com/embed/kBWAon7ItDw' },
+          { name: 'Puxada Frontal', sets: '3x10-12', rest: '90s', video: 'https://www.youtube.com/embed/JEb-dwU3VF4' },
+          { name: 'Rosca Direta', sets: '3x10-12', rest: '60s', video: 'https://www.youtube.com/embed/ykJmrZ5v0Oo' },
+          { name: 'Rosca Scott', sets: '3x10-12', rest: '60s', video: 'https://www.youtube.com/embed/v5RpCdcmBsM' },
+          { name: 'Rosca Martelo', sets: '3x10-12', rest: '60s', video: 'https://www.youtube.com/embed/zC3nLlEvin4' }
+        ]
+      },
+      {
+        day: 'Treino C - Pernas/Ombros',
+        focus: 'Inferior e deltoides',
+        exercises: [
+          { name: 'Agachamento', sets: '4x8-10', rest: '2-3min', video: 'https://www.youtube.com/embed/ultWZbUMPL8' },
+          { name: 'Leg Press', sets: '4x10-12', rest: '2min', video: 'https://www.youtube.com/embed/IZxyjW7MPJQ' },
+          { name: 'Stiff', sets: '3x10-12', rest: '90s', video: 'https://www.youtube.com/embed/1uDiW5--rAE' },
+          { name: 'Cadeira Flexora', sets: '3x10-12', rest: '90s', video: 'https://www.youtube.com/embed/ELOCsoDSmrg' },
+          { name: 'Desenvolvimento', sets: '4x8-10', rest: '90s', video: 'https://www.youtube.com/embed/qEwKCR5JCog' },
+          { name: 'Elevação Lateral', sets: '3x12-15', rest: '60s', video: 'https://www.youtube.com/embed/3VcKaXpzqRo' },
+          { name: 'Panturrilha', sets: '4x15-20', rest: '60s', video: 'https://www.youtube.com/embed/JMr3BNPnM0M' }
+        ]
+      }
+    ],
+    benefits: [
+      'Versátil para qualquer frequência',
+      'Pode treinar 3x ou 6x por semana',
+      'Fácil de entender e seguir',
+      'Boa para iniciantes e intermediários',
+      'Combina músculos sinérgicos',
+      'Permite ajustar volume facilmente',
+      'Tradicional e testado'
+    ],
+    tips: [
+      'Para 3x: faça ABC e descanse',
+      'Para 6x: faça ABCABC na semana',
+      'Ajuste volume conforme frequência',
+      'Mantenha consistência no programa'
+    ]
+  }
+]
+
+export function TrainingSplitsSection() {
+  const [selectedSplit, setSelectedSplit] = useState<number | null>(null)
+  const [selectedWorkout, setSelectedWorkout] = useState<number>(0)
+
+  return (
+    <section id="splits" className="py-20 md:py-32 bg-muted/30 relative">
+      <div className="container mx-auto px-4 md:px-6">
+        <div className="text-center space-y-4 mb-16">
+          <div className="inline-block rounded-full bg-primary/10 px-4 py-1.5 text-sm font-medium text-primary">
+            Divisões de Treino
+          </div>
+          <h2 className="text-3xl md:text-4xl lg:text-5xl font-bold tracking-tight text-balance">
+            Escolha Sua <span className="text-primary">Divisão de Treino</span>
+          </h2>
+          <p className="text-lg text-muted-foreground max-w-2xl mx-auto text-pretty">
+            Programas completos estruturados para diferentes níveis, objetivos e frequências de treino
+          </p>
+        </div>
+
+        <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3 mb-12">
+          {trainingSplits.map((split, index) => (
+            <Card
+              key={index}
+              className={`p-6 cursor-pointer transition-all hover:scale-105 hover:shadow-xl border-2 ${
+                selectedSplit === index ? 'border-primary shadow-lg shadow-primary/20' : 'border-transparent'
+              }`}
+              onClick={() => {
+                setSelectedSplit(index)
+                setSelectedWorkout(0)
+              }}
+            >
+              <div className={`inline-flex p-3 rounded-xl bg-gradient-to-br ${split.color} mb-4`}>
+                <split.icon className={`h-8 w-8 ${split.iconColor}`} />
+              </div>
+              <h3 className="text-2xl font-bold mb-2">{split.title}</h3>
+              <p className="text-sm text-muted-foreground font-medium mb-3">{split.subtitle}</p>
+              <p className="text-muted-foreground mb-4 text-sm">{split.description}</p>
+              
+              <div className="space-y-2 mb-4">
+                <div className="flex items-center gap-2 text-sm">
+                  <Calendar className="h-4 w-4 text-primary" />
+                  <span className="font-medium text-primary">{split.frequency}</span>
+                </div>
+                <div className="flex items-center gap-2 text-sm text-muted-foreground">
+                  <Target className="h-4 w-4" />
+                  <span>{split.level}</span>
+                </div>
+              </div>
+
+              <div className="pt-3 border-t border-border">
+                <p className="text-xs font-semibold mb-2">Principais Benefícios:</p>
+                <ul className="text-xs text-muted-foreground space-y-1">
+                  {split.benefits.slice(0, 3).map((benefit, i) => (
+                    <li key={i} className="flex items-start gap-2">
+                      <span className="text-primary mt-0.5">•</span>
+                      <span>{benefit}</span>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            </Card>
+          ))}
+        </div>
+
+        {selectedSplit !== null && (
+          <div className="space-y-6 animate-in fade-in slide-in-from-bottom-4 duration-500">
+            <Card className="p-6 bg-gradient-to-br from-primary/5 to-primary/10 border-primary/20">
+              <div className="grid md:grid-cols-2 gap-6">
+                <div>
+                  <h3 className="text-xl font-bold mb-3">Visão Geral do Programa</h3>
+                  <div className="space-y-2 text-sm">
+                    <p><span className="font-semibold">Nível:</span> {trainingSplits[selectedSplit].level}</p>
+                    <p><span className="font-semibold">Frequência:</span> {trainingSplits[selectedSplit].frequency}</p>
+                    <p><span className="font-semibold">Objetivo:</span> {trainingSplits[selectedSplit].goal}</p>
+                  </div>
+                </div>
+                <div>
+                  <h4 className="font-semibold mb-2 text-sm">Todos os Benefícios:</h4>
+                  <ul className="text-xs text-muted-foreground space-y-1">
+                    {trainingSplits[selectedSplit].benefits.map((benefit, i) => (
+                      <li key={i} className="flex items-start gap-2">
+                        <span className="text-primary mt-0.5">✓</span>
+                        <span>{benefit}</span>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              </div>
+              <div className="mt-4 pt-4 border-t border-border/50">
+                <h4 className="font-semibold mb-2 text-sm flex items-center gap-2">
+                  <TrendingUp className="h-4 w-4 text-primary" />
+                  Dicas Importantes:
+                </h4>
+                <ul className="text-xs text-muted-foreground space-y-1 grid md:grid-cols-2 gap-2">
+                  {trainingSplits[selectedSplit].tips.map((tip, i) => (
+                    <li key={i} className="flex items-start gap-2">
+                      <span className="text-primary mt-0.5">→</span>
+                      <span>{tip}</span>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            </Card>
+
+            <div className="flex gap-2 flex-wrap justify-center">
+              {trainingSplits[selectedSplit].workouts.map((workout, index) => (
+                <Button
+                  key={index}
+                  variant={selectedWorkout === index ? 'default' : 'outline'}
+                  onClick={() => setSelectedWorkout(index)}
+                  className="min-w-[120px]"
+                >
+                  {workout.day}
+                </Button>
+              ))}
+            </div>
+
+            <Card className="p-6 bg-card/50 backdrop-blur">
+              <div className="text-center mb-6">
+                <h3 className="text-2xl font-bold mb-2">
+                  {trainingSplits[selectedSplit].workouts[selectedWorkout].day}
+                </h3>
+                <p className="text-sm text-muted-foreground">
+                  {trainingSplits[selectedSplit].workouts[selectedWorkout].focus}
+                </p>
+              </div>
+              <div className="grid gap-6">
+                {trainingSplits[selectedSplit].workouts[selectedWorkout].exercises.map((exercise, index) => (
+                  <div key={index} className="space-y-3">
+                    <div className="flex justify-between items-start gap-4">
+                      <div className="flex-1">
+                        <h4 className="font-semibold text-lg">{exercise.name}</h4>
+                        <div className="flex gap-3 mt-1 text-xs text-muted-foreground">
+                          <span className="font-medium text-primary">{exercise.sets}</span>
+                          <span>•</span>
+                          <span>Descanso: {exercise.rest}</span>
+                        </div>
+                      </div>
+                      <span className="text-xl font-bold text-primary/50">#{index + 1}</span>
+                    </div>
+                    <div className="aspect-video rounded-lg overflow-hidden bg-muted ring-1 ring-border">
+                      <iframe
+                        src={exercise.video}
+                        title={exercise.name}
+                        allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                        allowFullScreen
+                        className="w-full h-full"
+                      />
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </Card>
+          </div>
+        )}
+      </div>
+    </section>
+  )
+}
